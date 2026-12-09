@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Tick-Tock Zoo — Telling Time Adventure!</title>
+    <meta name="description" content="Spin the hands on a chunky wooden clock to wake up, feed, and tuck in adorable zoo animals while the sky shifts from sunrise to starry night.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@700;800;900&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@700;800;900&display=swap"></noscript>
+    <script src="assets/parental-lock/parental-lock.js"></script>
+    <script defer src="assets/tick-tock-zoo/logic.js"></script>
+    <script defer src="assets/tick-tock-zoo/game.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        :root {
+            --sky-top: rgb(58, 162, 245);
+            --sky-mid: rgb(130, 212, 255);
+            --sky-bot: rgb(216, 246, 255);
+            --hill-back: rgb(108, 206, 108);
+            --hill-front: rgb(78, 184, 86);
+            --ink: #23304c;
+            --ink-soft: #546482;
+            --hour-red: #ef4444;
+            --hour-red-dark: #b91c1c;
+            --min-blue: #2563eb;
+            --min-blue-dark: #1d4ed8;
+            --gold: #fbbf24;
+            --gold-dark: #d97706;
+            --emerald: #10b981;
+            --emerald-dark: #059669;
+            --card-bg: rgba(255, 253, 248, 0.94);
+            --card-border: rgba(255, 255, 255, 0.96);
+            --shadow: 0 12px 32px rgba(20, 32, 66, 0.22);
+        }
+
+        [hidden] { display: none !important; }
+
+        html, body {
+            min-height: 100%;
+            font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+            color: var(--ink);
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+            overflow-x: hidden;
+        }
+
+        /* ---------- Living Sky Backdrop ---------- */
+        .sky-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+            background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 56%, var(--sky-bot) 100%);
+            transition: background 0.6s ease;
+        }
+
+        .sky-stars {
+            position: absolute;
+            inset: 0 0 38% 0;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+        }
+
+        .sky-star {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #fff9d6;
+            box-shadow: 0 0 8px rgba(255, 249, 214, 0.9);
+            animation: twinkle 2.8s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.35; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.25); }
+        }
+
+        .celestial {
+            position: absolute;
+            width: 86px;
+            height: 86px;
+            transform: translate(-50%, -50%);
+            transition: left 0.65s cubic-bezier(0.25, 0.8, 0.25, 1),
+                        top 0.65s cubic-bezier(0.25, 0.8, 0.25, 1),
+                        opacity 0.55s ease;
+        }
+
+        .sun-orb {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle at 38% 35%, #fff7b2 0%, #ffd43b 52%, #f59e0b 100%);
+            box-shadow: 0 0 0 12px rgba(255, 224, 102, 0.25), 0 0 42px rgba(255, 212, 59, 0.65);
+        }
+
+        .moon-orb {
+            width: 76px;
+            height: 76px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            filter: drop-shadow(0 0 18px rgba(254, 240, 138, 0.72));
+        }
+
+        .cloud {
+            position: absolute;
+            width: 124px;
+            height: 40px;
+            border-radius: 40px;
+            background: rgba(255, 255, 255, 0.82);
+            filter: drop-shadow(0 6px 10px rgba(30, 50, 90, 0.08));
+            animation: drift linear infinite;
+            transition: opacity 0.6s ease;
+        }
+
+        .cloud::before, .cloud::after {
+            content: '';
+            position: absolute;
+            background: inherit;
+            border-radius: 50%;
+        }
+
+        .cloud::before { width: 54px; height: 54px; left: 18px; top: -24px; }
+        .cloud::after { width: 42px; height: 42px; left: 60px; top: -15px; }
+
+        @keyframes drift {
+            from { transform: translateX(-180px); }
+            to { transform: translateX(calc(100vw + 180px)); }
+        }
+
+        .zoo-hills {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 30vh;
+            min-height: 150px;
+            max-height: 260px;
+        }
+
+        .zoo-hills svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* ---------- Page Shell & Top Bar ---------- */
+        .app-shell {
+            position: relative;
+            z-index: 2;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+        }
+
+        .top-bar {
+            width: 100%;
+            max-width: 1040px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .bar-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chip-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-height: 44px;
+            min-width: 44px;
+            padding: 0 14px;
+            border-radius: 999px;
+            border: 3px solid rgba(255, 255, 255, 0.94);
+            background: rgba(255, 255, 255, 0.92);
+            color: var(--ink);
+            font: 900 0.92rem 'Nunito', sans-serif;
+            text-decoration: none;
+            box-shadow: 0 5px 14px rgba(20, 32, 66, 0.18);
+            cursor: pointer;
+            transition: transform 0.14s ease, background 0.18s ease;
+        }
+
+        .chip-btn:hover, .chip-btn:focus-visible {
+            transform: translateY(-2px);
+            outline: none;
+            border-color: var(--gold);
+        }
+
+        .chip-btn:active { transform: translateY(1px) scale(0.97); }
+        .chip-btn.active {
+            background: #fef3c7;
+            border-color: #f59e0b;
+            color: #92400e;
+        }
+
+        /* Progress trail in top bar during a round */
+        .progress-trail {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.88);
+            border: 3px solid rgba(255, 255, 255, 0.96);
+            box-shadow: 0 5px 14px rgba(20, 32, 66, 0.15);
+        }
+
+        .trail-dot {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            background: #e2e8f0;
+            color: #64748b;
+            border: 2px solid transparent;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s ease;
+        }
+
+        .trail-dot.current {
+            background: #fef08a;
+            border-color: #f59e0b;
+            transform: scale(1.18);
+        }
+
+        .trail-dot.done {
+            background: #d1fae5;
+            border-color: #10b981;
+        }
+
+        .freeplay-pill {
+            padding: 7px 16px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.92);
+            border: 3px solid #fff;
+            font: 800 0.98rem 'Baloo 2', cursive;
+            color: var(--ink);
+            box-shadow: 0 5px 14px rgba(20, 32, 66, 0.16);
+        }
+
+        /* ---------- Screens ---------- */
+        .screen {
+            width: 100%;
+            max-width: 1040px;
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ---------- Menu Screen ---------- */
+        #screen-menu {
+            justify-content: flex-start;
+            gap: 16px;
+            padding-top: 4px;
+            padding-bottom: 16px;
+        }
+
+        .hero-header {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .title-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .hero-clock-badge {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: #fffbeb;
+            border: 5px solid #d97706;
+            box-shadow: 0 6px 0 #92400e, 0 10px 20px rgba(30, 20, 10, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: none;
+        }
+
+        .game-title {
+            font-family: 'Baloo 2', 'Arial Rounded MT Bold', sans-serif;
+            font-weight: 800;
+            font-size: clamp(2.1rem, 6vw, 3.5rem);
+            line-height: 1;
+            letter-spacing: 0.5px;
+            color: #ffffff;
+            text-shadow: 0 3px 0 #d97706, 0 6px 0 #92400e, 0 12px 22px rgba(25, 35, 70, 0.32);
+        }
+
+        .hero-subtitle {
+            font-weight: 900;
+            font-size: clamp(0.98rem, 2.6vw, 1.18rem);
+            color: #1e293b;
+            background: rgba(255, 255, 255, 0.78);
+            padding: 5px 16px;
+            border-radius: 999px;
+            box-shadow: 0 4px 12px rgba(20, 32, 66, 0.1);
+        }
+
+        /* Zoo Sticker Album */
+        .album-card {
+            width: min(100%, 760px);
+            background: var(--card-bg);
+            border: 4px solid var(--card-border);
+            border-radius: 26px;
+            padding: 12px 16px 14px;
+            box-shadow: var(--shadow);
+        }
+
+        .album-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .album-title {
+            font-family: 'Baloo 2', cursive;
+            font-weight: 800;
+            font-size: 1.15rem;
+            color: var(--ink);
+        }
+
+        .album-count {
+            font-weight: 900;
+            font-size: 0.88rem;
+            color: #b45309;
+            background: #fef3c7;
+            padding: 3px 11px;
+            border-radius: 999px;
+        }
+
+        .sticker-row {
+            display: grid;
+            grid-template-columns: repeat(8, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .sticker-slot {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            padding: 6px 4px;
+            border-radius: 16px;
+            background: #f8fafc;
+            border: 2px dashed #cbd5e1;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .sticker-slot.collected {
+            background: #fffbeb;
+            border: 2px solid #fbbf24;
+            box-shadow: 0 3px 8px rgba(217, 119, 6, 0.14);
+        }
+
+        .sticker-slot svg {
+            width: 46px;
+            height: 46px;
+            display: block;
+        }
+
+        .sticker-slot.locked svg {
+            filter: brightness(0) opacity(0.24);
+        }
+
+        .sticker-name {
+            font-weight: 900;
+            font-size: 0.72rem;
+            color: var(--ink-soft);
+            text-align: center;
+            line-height: 1.1;
+        }
+
+        .sticker-slot.collected .sticker-name {
+            color: var(--ink);
+        }
+
+        /* Mode Cards */
+        .modes-grid {
+            width: min(100%, 760px);
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .mode-card {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            text-align: left;
+            padding: 16px 18px;
+            border-radius: 24px;
+            border: 4px solid #fff;
+            background: linear-gradient(155deg, #ffffff 0%, #fff8eb 100%);
+            box-shadow: 0 7px 0 #e2c89c, 0 12px 24px rgba(20, 32, 66, 0.2);
+            color: var(--ink);
+            font-family: 'Nunito', sans-serif;
+            cursor: pointer;
+            transition: transform 0.14s ease, box-shadow 0.14s ease;
+        }
+
+        .mode-card:hover, .mode-card:focus-visible {
+            transform: translateY(-4px);
+            box-shadow: 0 11px 0 #e2c89c, 0 18px 28px rgba(20, 32, 66, 0.24);
+            outline: none;
+            border-color: var(--gold);
+        }
+
+        .mode-card:active {
+            transform: translateY(3px);
+            box-shadow: 0 3px 0 #e2c89c, 0 6px 12px rgba(20, 32, 66, 0.18);
+        }
+
+        .mode-icon-wrap {
+            width: 56px;
+            height: 56px;
+            border-radius: 18px;
+            background: #fef3c7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            flex: none;
+            box-shadow: inset 0 -3px 0 rgba(217, 119, 6, 0.2);
+        }
+
+        .mode-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .mode-name {
+            font-family: 'Baloo 2', cursive;
+            font-weight: 800;
+            font-size: 1.35rem;
+            line-height: 1.1;
+            color: var(--ink);
+        }
+
+        .mode-desc {
+            font-weight: 800;
+            font-size: 0.88rem;
+            color: var(--ink-soft);
+            line-height: 1.25;
+        }
+
+        .mode-wins {
+            margin-top: 3px;
+            font-weight: 900;
+            font-size: 0.78rem;
+            color: #059669;
+            min-height: 1.1em;
+        }
+
+        .freeplay-btn {
+            width: min(100%, 760px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 14px 20px;
+            border-radius: 22px;
+            border: 4px solid #fff;
+            background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+            box-shadow: 0 6px 0 #1e40af, 0 12px 24px rgba(20, 32, 66, 0.22);
+            color: #fff;
+            font: 800 1.2rem 'Baloo 2', cursive;
+            cursor: pointer;
+            transition: transform 0.14s ease, box-shadow 0.14s ease;
+        }
+
+        .freeplay-btn:hover, .freeplay-btn:focus-visible {
+            transform: translateY(-3px);
+            box-shadow: 0 9px 0 #1e40af, 0 16px 28px rgba(20, 32, 66, 0.26);
+            outline: none;
+        }
+
+        .freeplay-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #1e40af;
+        }
+
+        /* ---------- Play Screen ---------- */
+        #screen-play {
+            justify-content: center;
+        }
+
+        .play-layout {
+            width: 100%;
+            display: grid;
+            grid-template-columns: minmax(290px, 1fr) minmax(320px, 1.1fr);
+            gap: 22px;
+            align-items: center;
+        }
+
+        /* Left column: Mission & Animal Card */
+        .mission-card {
+            background: var(--card-bg);
+            border: 4px solid var(--card-border);
+            border-radius: 30px;
+            padding: 20px 22px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 12px;
+        }
+
+        .period-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 14px;
+            border-radius: 999px;
+            background: #e0f2fe;
+            color: #0369a1;
+            font-weight: 900;
+            font-size: 0.85rem;
+            letter-spacing: 0.2px;
+        }
+
+        .animal-stage {
+            position: relative;
+            width: 176px;
+            height: 162px;
+            border-radius: 26px;
+            background: radial-gradient(circle at 50% 35%, #fffef5 0%, #fef3c7 100%);
+            border: 4px solid #fde68a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 -6px 0 rgba(217, 119, 6, 0.12);
+        }
+
+        .animal-stage svg {
+            width: 146px;
+            height: 146px;
+            overflow: visible;
+        }
+
+        .animal-svg-inner {
+            transform-origin: 50% 75%;
+            animation: gentleBob 2.6s ease-in-out infinite;
+        }
+
+        .animal-stage.celebrating .animal-svg-inner {
+            animation: happyJump 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 2;
+        }
+
+        .animal-stage.nudging .animal-svg-inner {
+            animation: gentleWiggle 0.42s ease-in-out;
+        }
+
+        @keyframes gentleBob {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        @keyframes happyJump {
+            0%, 100% { transform: translateY(0) scale(1); }
+            45% { transform: translateY(-18px) scale(1.08); }
+        }
+
+        @keyframes gentleWiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-6deg); }
+            75% { transform: rotate(6deg); }
+        }
+
+        .animal-name {
+            font-family: 'Baloo 2', cursive;
+            font-weight: 800;
+            font-size: 1.5rem;
+            line-height: 1.1;
+            color: var(--ink);
+        }
+
+        .mission-text {
+            font-weight: 800;
+            font-size: 1.04rem;
+            line-height: 1.35;
+            color: var(--ink-soft);
+            max-width: 34ch;
+        }
+
+        .target-time-box {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 22px;
+            background: linear-gradient(160deg, #eff6ff 0%, #fff7ed 100%);
+            border: 3px solid #fed7aa;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .target-label {
+            font-weight: 900;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.9px;
+            color: #9a3412;
+        }
+
+        .target-digital-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .target-digital {
+            font-family: 'Baloo 2', cursive;
+            font-weight: 800;
+            font-size: clamp(2.4rem, 5.5vw, 3.3rem);
+            line-height: 1;
+            letter-spacing: 1px;
+            color: var(--ink);
+        }
+
+        .target-digital .h-part { color: var(--hour-red-dark); }
+        .target-digital .colon-part { color: var(--ink-soft); }
+        .target-digital .m-part { color: var(--min-blue-dark); }
+
+        .speak-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 3px solid #fff;
+            background: #fbbf24;
+            color: #78350f;
+            font-size: 1.25rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #d97706;
+            transition: transform 0.12s ease;
+        }
+
+        .speak-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #d97706; }
+
+        .target-spoken {
+            font-weight: 900;
+            font-size: 1.05rem;
+            color: var(--ink);
+        }
+
+        .ampm-toggle {
+            display: inline-flex;
+            background: #e2e8f0;
+            padding: 4px;
+            border-radius: 999px;
+            gap: 4px;
+            margin-top: 6px;
+        }
+
+        .ampm-btn {
+            border: 0;
+            border-radius: 999px;
+            padding: 6px 16px;
+            font: 900 0.9rem 'Nunito', sans-serif;
+            background: transparent;
+            color: var(--ink-soft);
+            cursor: pointer;
+            transition: background 0.16s ease, color 0.16s ease;
+        }
+
+        .ampm-btn.active {
+            background: #fff;
+            color: var(--ink);
+            box-shadow: 0 2px 6px rgba(20, 32, 66, 0.15);
+        }
+
+        .hand-legend {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            font-weight: 900;
+            font-size: 0.84rem;
+            color: var(--ink-soft);
+        }
+
+        .legend-dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 5px;
+            vertical-align: -1px;
+        }
+
+        .legend-dot.hour { background: var(--hour-red); }
+        .legend-dot.minute { background: var(--min-blue); }
+
+        /* Right column: Interactive Clock Panel */
+        .clock-panel {
+            background: var(--card-bg);
+            border: 4px solid var(--card-border);
+            border-radius: 30px;
+            padding: 18px 20px 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .clock-wrap {
+            position: relative;
+            width: min(100%, 340px);
+            aspect-ratio: 1;
+            touch-action: none;
+        }
+
+        #zoo-clock {
+            width: 100%;
+            height: 100%;
+            display: block;
+            overflow: visible;
+            cursor: grab;
+        }
+
+        #zoo-clock.dragging { cursor: grabbing; }
+
+        .clock-hour-num {
+            font-family: 'Baloo 2', cursive;
+            font-weight: 800;
+            font-size: 27px;
+            fill: #1e293b;
+            text-anchor: middle;
+            dominant-baseline: central;
+            cursor: pointer;
+        }
+
+        .clock-min-helper {
+            font-family: 'Nunito', sans-serif;
+            font-weight: 900;
+            font-size: 11px;
+            fill: #1d4ed8;
+            text-anchor: middle;
+            dominant-baseline: central;
+            transition: opacity 0.2s ease;
+        }
+
+        .clock-min-helper-bg {
+            fill: #dbeafe;
+            stroke: #93c5fd;
+            stroke-width: 1;
+            transition: opacity 0.2s ease;
+        }
+
+        #zoo-clock.hide-helpers .clock-min-helper,
+        #zoo-clock.hide-helpers .clock-min-helper-bg {
+            opacity: 0;
+        }
+
+        .hand-group {
+            cursor: grab;
+        }
+
+        #zoo-clock.oclock-mode #minute-hand {
+            pointer-events: none;
+        }
+
+        .hand-group.active-hand .hand-glow {
+            opacity: 0.45;
+        }
+
+        .ghost-hint {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+        }
+
+        .ghost-hint.visible {
+            opacity: 1;
+        }
+
+        /* Tactile Nudge Buttons */
+        .nudge-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .nudge-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px;
+            border-radius: 999px;
+            background: #f1f5f9;
+        }
+
+        .nudge-group.hours { background: #fee2e2; }
+        .nudge-group.minutes { background: #dbeafe; }
+
+        .nudge-btn {
+            min-width: 58px;
+            height: 40px;
+            padding: 0 12px;
+            border: 0;
+            border-radius: 999px;
+            font: 900 0.9rem 'Nunito', sans-serif;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+        }
+
+        .nudge-btn:active { transform: scale(0.94); }
+
+        .nudge-group.hours .nudge-btn {
+            background: #fff;
+            color: var(--hour-red-dark);
+            box-shadow: 0 3px 0 #fca5a5;
+        }
+
+        .nudge-group.minutes .nudge-btn {
+            background: #fff;
+            color: var(--min-blue-dark);
+            box-shadow: 0 3px 0 #93c5fd;
+        }
+
+        .nudge-label {
+            font-weight: 900;
+            font-size: 0.78rem;
+            padding: 0 4px;
+            color: var(--ink-soft);
+        }
+
+        .feedback-banner {
+            min-height: 28px;
+            font-weight: 900;
+            font-size: 0.98rem;
+            text-align: center;
+            color: var(--ink);
+            line-height: 1.3;
+            padding: 2px 8px;
+        }
+
+        .feedback-banner.good { color: var(--emerald-dark); }
+        .feedback-banner.hint { color: #b45309; }
+
+        .bell-btn {
+            width: min(100%, 310px);
+            min-height: 56px;
+            padding: 10px 24px;
+            border-radius: 999px;
+            border: 4px solid #fff;
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            color: #451a03;
+            font: 800 1.35rem 'Baloo 2', cursive;
+            letter-spacing: 0.3px;
+            box-shadow: 0 6px 0 #b45309, 0 10px 22px rgba(180, 83, 9, 0.32);
+            cursor: pointer;
+            transition: transform 0.14s ease, box-shadow 0.14s ease;
+        }
+
+        .bell-btn:hover, .bell-btn:focus-visible {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #b45309, 0 14px 26px rgba(180, 83, 9, 0.36);
+            outline: none;
+        }
+
+        .bell-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #b45309;
+        }
+
+        .bell-btn.success-state {
+            background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+            color: #fff;
+            box-shadow: 0 6px 0 #047857, 0 10px 22px rgba(4, 120, 87, 0.3);
+        }
+
+        .bell-btn:disabled {
+            opacity: 0.8;
+            cursor: default;
+        }
+
+        /* ---------- Celebration Screen ---------- */
+        #screen-celebrate {
+            justify-content: center;
+            padding: 12px 0;
+        }
+
+        .celebrate-card {
+            width: min(100%, 680px);
+            background: var(--card-bg);
+            border: 4px solid var(--card-border);
+            border-radius: 32px;
+            padding: 26px 24px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .celebrate-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 18px;
+            border-radius: 999px;
+            background: #fef3c7;
+            color: #92400e;
+            font-weight: 900;
+            font-size: 0.95rem;
+        }
+
+        .celebrate-title {
+            font-family: 'Baloo 2', cursive;
+            font-weight: 800;
+            font-size: clamp(1.9rem, 5vw, 2.8rem);
+            line-height: 1.05;
+            color: var(--ink);
+        }
+
+        .celebrate-stars {
+            font-size: 2.3rem;
+            letter-spacing: 6px;
+        }
+
+        .celebrate-parade {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            padding: 10px 0;
+        }
+
+        .parade-friend {
+            width: 82px;
+            padding: 8px 6px;
+            border-radius: 20px;
+            background: #fffbeb;
+            border: 3px solid #fde68a;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            animation: gentleBob 2.2s ease-in-out infinite;
+        }
+
+        .parade-friend svg { width: 58px; height: 58px; }
+        .parade-friend span { font-weight: 900; font-size: 0.78rem; color: var(--ink); }
+
+        .new-stickers-note {
+            font-weight: 900;
+            font-size: 1rem;
+            color: #059669;
+            background: #d1fae5;
+            padding: 8px 16px;
+            border-radius: 16px;
+        }
+
+        .celebrate-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 4px;
+        }
+
+        .action-btn {
+            min-height: 52px;
+            padding: 10px 24px;
+            border-radius: 999px;
+            border: 4px solid #fff;
+            font: 800 1.15rem 'Baloo 2', cursive;
+            cursor: pointer;
+            transition: transform 0.14s ease;
+        }
+
+        .action-btn:hover { transform: translateY(-2px); }
+        .action-btn:active { transform: translateY(2px); }
+
+        .action-btn.primary {
+            background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+            color: #fff;
+            box-shadow: 0 5px 0 #047857;
+        }
+
+        .action-btn.secondary {
+            background: linear-gradient(135deg, #60a5fa 0%, #2563eb 100%);
+            color: #fff;
+            box-shadow: 0 5px 0 #1e40af;
+        }
+
+        .action-btn.ghost {
+            background: #f8fafc;
+            color: var(--ink);
+            border-color: #e2e8f0;
+            box-shadow: 0 5px 0 #cbd5e1;
+        }
+
+        /* Confetti canvas overlay */
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 30;
+        }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 820px) {
+            .play-layout {
+                grid-template-columns: 1fr;
+                gap: 14px;
+                max-width: 480px;
+            }
+            .mission-card {
+                padding: 14px 16px;
+                gap: 8px;
+            }
+            .animal-stage {
+                width: 128px;
+                height: 118px;
+            }
+            .animal-stage svg {
+                width: 108px;
+                height: 108px;
+            }
+            .clock-wrap {
+                width: min(82vw, 310px);
+            }
+            .sticker-row {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 560px) {
+            .modes-grid {
+                grid-template-columns: 1fr;
+            }
+            .progress-trail {
+                padding: 4px 8px;
+                gap: 4px;
+            }
+            .trail-dot {
+                width: 24px;
+                height: 24px;
+                font-size: 0.78rem;
+            }
+            .chip-btn {
+                padding: 0 11px;
+                font-size: 0.85rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Living Sky & Zoo Hills Background -->
+    <div class="sky-backdrop" id="sky-backdrop" aria-hidden="true">
+        <div class="sky-stars" id="sky-stars"></div>
+        <div class="celestial" id="sky-sun" style="left: 25%; top: 24%;">
+            <div class="sun-orb"></div>
+        </div>
+        <div class="celestial" id="sky-moon" style="left: 78%; top: 14%; opacity: 0;">
+            <div class="moon-orb">
+                <svg viewBox="0 0 80 80" width="72" height="72" aria-hidden="true">
+                    <path d="M52,12 A30,30 0 1,0 68,54 A23,23 0 1,1 52,12 Z" fill="#fef08a"/>
+                </svg>
+            </div>
+        </div>
+        <div class="cloud" style="top: 13%; animation-duration: 46s; animation-delay: -12s;"></div>
+        <div class="cloud" style="top: 23%; transform: scale(0.8); opacity: 0.7; animation-duration: 58s; animation-delay: -32s;"></div>
+        <div class="cloud" style="top: 9%; transform: scale(0.65); opacity: 0.6; animation-duration: 64s; animation-delay: -4s;"></div>
+        <div class="zoo-hills">
+            <svg viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true">
+                <path id="hill-back" d="M0,120 Q280,30 620,105 T1440,80 L1440,260 L0,260 Z" fill="var(--hill-back)"/>
+                <!-- Stylized distant zoo trees -->
+                <g opacity="0.35" fill="#14532d">
+                    <circle cx="130" cy="86" r="24"/>
+                    <circle cx="155" cy="94" r="18"/>
+                    <rect x="136" y="102" width="10" height="24" rx="4"/>
+                    <circle cx="1290" cy="78" r="28"/>
+                    <circle cx="1320" cy="88" r="20"/>
+                    <rect x="1298" y="96" width="10" height="26" rx="4"/>
+                </g>
+                <path id="hill-front" d="M0,165 Q360,92 780,152 T1440,136 L1440,260 L0,260 Z" fill="var(--hill-front)"/>
+                <!-- Cute wooden zoo fence posts -->
+                <g opacity="0.28" fill="#fef3c7">
+                    <rect x="0" y="218" width="1440" height="6"/>
+                    <rect x="0" y="236" width="1440" height="6"/>
+                    <rect x="70" y="206" width="10" height="46" rx="3"/>
+                    <rect x="190" y="206" width="10" height="46" rx="3"/>
+                    <rect x="310" y="206" width="10" height="46" rx="3"/>
+                    <rect x="430" y="206" width="10" height="46" rx="3"/>
+                    <rect x="550" y="206" width="10" height="46" rx="3"/>
+                    <rect x="670" y="206" width="10" height="46" rx="3"/>
+                    <rect x="790" y="206" width="10" height="46" rx="3"/>
+                    <rect x="910" y="206" width="10" height="46" rx="3"/>
+                    <rect x="1030" y="206" width="10" height="46" rx="3"/>
+                    <rect x="1150" y="206" width="10" height="46" rx="3"/>
+                    <rect x="1270" y="206" width="10" height="46" rx="3"/>
+                    <rect x="1390" y="206" width="10" height="46" rx="3"/>
+                </g>
+            </svg>
+        </div>
+    </div>
+
+    <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+    <div class="app-shell">
+        <header class="top-bar">
+            <div class="bar-group">
+                <a href="index.html" class="chip-btn" id="btn-home" aria-label="Back to all games">🏠 Games</a>
+                <button type="button" class="chip-btn" id="btn-menu" hidden>← Modes</button>
+            </div>
+
+            <div class="progress-trail" id="progress-trail" aria-label="Round progress" hidden></div>
+            <div class="freeplay-pill" id="freeplay-pill" hidden>🕰️ Free Play Zoo Clock</div>
+
+            <div class="bar-group">
+                <button type="button" class="chip-btn" id="btn-helpers" title="Show minute numbers (:05, :10, :15...)" aria-pressed="true" hidden>15</button>
+                <button type="button" class="chip-btn" id="btn-sound" title="Toggle sounds and voice" aria-pressed="true" aria-label="Toggle sound">🔊</button>
+            </div>
+        </header>
+
+        <!-- MENU SCREEN -->
+        <main id="screen-menu" class="screen">
+            <div class="hero-header">
+                <div class="title-row">
+                    <div class="hero-clock-badge" aria-hidden="true">
+                        <svg viewBox="0 0 60 60" width="44" height="44">
+                            <circle cx="30" cy="30" r="24" fill="#fff" stroke="#f59e0b" stroke-width="3"/>
+                            <line x1="30" y1="30" x2="30" y2="14" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/>
+                            <line x1="30" y1="30" x2="42" y2="30" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/>
+                            <circle cx="30" cy="30" r="4" fill="#d97706"/>
+                        </svg>
+                    </div>
+                    <h1 class="game-title">Tick-Tock Zoo</h1>
+                </div>
+                <p class="hero-subtitle">Spin the clock hands to help our zoo friends from sunrise to bedtime!</p>
+            </div>
+
+            <section class="album-card" aria-label="Zoo Friends Sticker Album">
+                <div class="album-head">
+                    <span class="album-title">🐾 Zoo Friends Album</span>
+                    <span class="album-count" id="album-count">0 / 8 collected</span>
+                </div>
+                <div class="sticker-row" id="sticker-row"></div>
+            </section>
+
+            <section class="modes-grid" id="modes-grid" aria-label="Choose a clock level"></section>
+
+            <button type="button" class="freeplay-btn" id="btn-freeplay">
+                <span>🕰️</span>
+                <span>Free Play Clock — Spin &amp; Watch the Sky Change!</span>
+            </button>
+        </main>
+
+        <!-- PLAY SCREEN -->
+        <section id="screen-play" class="screen" hidden aria-label="Zoo Clock Activity">
+            <div class="play-layout">
+                <div class="mission-card">
+                    <span class="period-tag" id="period-tag">🌅 Early Morning</span>
+                    <div class="animal-stage" id="animal-stage" aria-hidden="true"></div>
+                    <h2 class="animal-name" id="animal-name">Leo the Lion</h2>
+                    <p class="mission-text" id="mission-text">Wake up Leo for his big morning roar!</p>
+
+                    <div class="target-time-box">
+                        <span class="target-label" id="target-label">Set the clock to</span>
+                        <div class="target-digital-row">
+                            <div class="target-digital" id="target-digital" aria-live="polite">
+                                <span class="h-part">7</span><span class="colon-part">:</span><span class="m-part">00</span>
+                            </div>
+                            <button type="button" class="speak-btn" id="btn-speak" aria-label="Read time aloud" title="Read aloud">🔊</button>
+                        </div>
+                        <div class="target-spoken" id="target-spoken">7 o'clock</div>
+                        <div class="ampm-toggle" id="ampm-toggle" hidden>
+                            <button type="button" class="ampm-btn active" id="btn-am">☀️ AM</button>
+                            <button type="button" class="ampm-btn" id="btn-pm">🌙 PM</button>
+                        </div>
+                    </div>
+
+                    <div class="hand-legend">
+                        <span><span class="legend-dot hour"></span>Short Red = Hour</span>
+                        <span><span class="legend-dot minute"></span>Long Blue = Minute</span>
+                    </div>
+                </div>
+
+                <div class="clock-panel">
+                    <div class="clock-wrap">
+                        <svg id="zoo-clock" viewBox="0 0 360 360" role="application" aria-label="Interactive analog clock. Drag the red hour hand or blue minute hand, or use arrow keys.">
+                            <defs>
+                                <linearGradient id="wood-bezel" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#f59e0b"/>
+                                    <stop offset="50%" stop-color="#d97706"/>
+                                    <stop offset="100%" stop-color="#92400e"/>
+                                </linearGradient>
+                                <radialGradient id="dial-face" cx="45%" cy="38%" r="68%">
+                                    <stop offset="0%" stop-color="#ffffff"/>
+                                    <stop offset="85%" stop-color="#fffbeb"/>
+                                    <stop offset="100%" stop-color="#fef3c7"/>
+                                </radialGradient>
+                                <filter id="hand-shadow" x="-25%" y="-25%" width="150%" height="150%">
+                                    <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#1e293b" flood-opacity="0.28"/>
+                                </filter>
+                            </defs>
+
+                            <!-- Wooden outer bezel -->
+                            <circle cx="180" cy="180" r="172" fill="url(#wood-bezel)"/>
+                            <circle cx="180" cy="180" r="158" fill="#fef3c7" stroke="#b45309" stroke-width="3"/>
+                            <circle cx="180" cy="180" r="152" fill="url(#dial-face)"/>
+
+                            <!-- Ticks, minute helpers, and hour numerals (populated by JS) -->
+                            <g id="clock-marks"></g>
+
+                            <!-- Gentle hint guides shown after 2 misses -->
+                            <g id="ghost-hour" class="ghost-hint" transform="rotate(0 180 180)">
+                                <line x1="180" y1="180" x2="180" y2="118" stroke="#ef4444" stroke-width="14" stroke-linecap="round" opacity="0.28"/>
+                                <circle cx="180" cy="116" r="9" fill="#ef4444" opacity="0.35"/>
+                            </g>
+                            <g id="ghost-minute" class="ghost-hint" transform="rotate(0 180 180)">
+                                <line x1="180" y1="180" x2="180" y2="90" stroke="#2563eb" stroke-width="10" stroke-linecap="round" opacity="0.26"/>
+                                <circle cx="180" cy="88" r="8" fill="#2563eb" opacity="0.32"/>
+                            </g>
+
+                            <!-- Short Red Hour Hand -->
+                            <g id="hour-hand" class="hand-group" transform="rotate(0 180 180)" filter="url(#hand-shadow)">
+                                <line class="hand-glow" x1="180" y1="180" x2="180" y2="116" stroke="#fca5a5" stroke-width="24" stroke-linecap="round" opacity="0"/>
+                                <line x1="180" y1="194" x2="180" y2="118" stroke="#dc2626" stroke-width="14" stroke-linecap="round"/>
+                                <line x1="180" y1="186" x2="180" y2="122" stroke="#f87171" stroke-width="6" stroke-linecap="round"/>
+                                <circle cx="180" cy="116" r="10" fill="#ef4444" stroke="#fff" stroke-width="3"/>
+                            </g>
+
+                            <!-- Long Blue Minute Hand -->
+                            <g id="minute-hand" class="hand-group" transform="rotate(0 180 180)" filter="url(#hand-shadow)">
+                                <line class="hand-glow" x1="180" y1="180" x2="180" y2="88" stroke="#93c5fd" stroke-width="20" stroke-linecap="round" opacity="0"/>
+                                <line x1="180" y1="198" x2="180" y2="90" stroke="#1d4ed8" stroke-width="9.5" stroke-linecap="round"/>
+                                <line x1="180" y1="190" x2="180" y2="94" stroke="#60a5fa" stroke-width="4" stroke-linecap="round"/>
+                                <circle cx="180" cy="88" r="8.5" fill="#2563eb" stroke="#fff" stroke-width="2.8"/>
+                            </g>
+
+                            <!-- Brass center cap -->
+                            <circle cx="180" cy="180" r="14" fill="#f59e0b" stroke="#fff" stroke-width="3"/>
+                            <circle cx="180" cy="180" r="5" fill="#fef3c7"/>
+                        </svg>
+                    </div>
+
+                    <div class="nudge-row" id="nudge-row">
+                        <div class="nudge-group hours">
+                            <button type="button" class="nudge-btn" id="btn-hour-prev" aria-label="Previous hour">−1 hr</button>
+                            <span class="nudge-label">Hour</span>
+                            <button type="button" class="nudge-btn" id="btn-hour-next" aria-label="Next hour">+1 hr</button>
+                        </div>
+                        <div class="nudge-group minutes" id="nudge-minutes-group">
+                            <button type="button" class="nudge-btn" id="btn-min-prev" aria-label="Earlier minutes">−5m</button>
+                            <span class="nudge-label">Min</span>
+                            <button type="button" class="nudge-btn" id="btn-min-next" aria-label="Later minutes">+5m</button>
+                        </div>
+                    </div>
+
+                    <p class="feedback-banner" id="feedback-banner" aria-live="polite"></p>
+
+                    <button type="button" class="bell-btn" id="btn-bell">🔔 Ring the Zoo Bell!</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- CELEBRATION SCREEN -->
+        <section id="screen-celebrate" class="screen" hidden aria-label="Round Complete Celebration">
+            <div class="celebrate-card">
+                <span class="celebrate-badge" id="celebrate-badge">🏆 Sunrise Keeper</span>
+                <h2 class="celebrate-title" id="celebrate-title">Amazing Zoo Day!</h2>
+                <div class="celebrate-stars" id="celebrate-stars" aria-label="Stars earned">⭐⭐⭐</div>
+                <p class="mission-text" id="celebrate-summary">You helped all 6 zoo friends right on time from sunrise to bedtime!</p>
+                <div class="celebrate-parade" id="celebrate-parade"></div>
+                <div class="new-stickers-note" id="new-stickers-note" hidden></div>
+                <div class="celebrate-actions">
+                    <button type="button" class="action-btn primary" id="btn-play-again">🔄 Play Again</button>
+                    <button type="button" class="action-btn secondary" id="btn-next-mode" hidden>Next Level →</button>
+                    <button type="button" class="action-btn ghost" id="btn-back-modes">🐾 All Modes</button>
+                </div>
+            </div>
+        </section>
+    </div>
+</body>
+</html>
