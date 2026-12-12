@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.min.js';
 import { surface } from './road.js';
-import { light, mesh, group, hoop, tau } from './graphics.js';
+import { batch, mesh, group, hoop, tau } from './graphics.js';
 
 // Circular buffers of world-space quads. Age in the shader so old skid
 // marks, turbo ribbons and zap wakes can all fade in two draw calls.
@@ -61,7 +61,21 @@ export function makeEffects(race) {
     const impacts = [];
     for (let j = 0; j < 4; j++) {
         const g = group(race.scene),
-            m = light(0x4eefff, 5);
+            m = new T.ShaderMaterial({
+                uniforms: { tint: { value: electric }, fade: { value: 1 } },
+                depthWrite: false,
+                blending: T.AdditiveBlending,
+                // Fade arcs near each chase camera independently. A hit behind
+                // one driver can still be fully visible to the other.
+                vertexShader: `varying float visibility;
+                    void main(){
+                        vec4 p=modelViewMatrix*vec4(position,1.);
+                        visibility=smoothstep(3.,7.,-p.z);
+                        gl_Position=projectionMatrix*p;
+                    }`,
+                fragmentShader: `uniform vec3 tint; uniform float fade; varying float visibility;
+                    void main(){gl_FragColor=vec4(tint,fade*visibility);}`,
+            });
         hoop(g, m, 0, 0, 0, 1, 0.022).rotation.x = Math.PI / 2;
         for (let i = 0; i < 9; i++) {
             const a = (i * tau) / 9;
@@ -71,6 +85,9 @@ export function makeEffects(race) {
             );
             mesh(g, new T.TubeGeometry(new T.CatmullRomCurve3(path), 12, 0.016, 3), m);
         }
+        // The arcs and ring share an additive material, so they can draw together.
+        batch(g);
+        m.transparent = true;
         g.visible = false;
         impacts.push({ g, m, age: 1 });
     }
@@ -86,7 +103,7 @@ export function makeEffects(race) {
             g.visible = age < 0.48;
             if (g.visible) {
                 g.scale.setScalar(0.18 + age * 13);
-                m.color.copy(electric).multiplyScalar(1 - age / 0.48);
+                m.uniforms.fade.value = 1 - age / 0.48;
             }
         }
         for (const hit of impacts) hit.age += dt;

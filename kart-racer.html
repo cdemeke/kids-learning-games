@@ -137,22 +137,6 @@
         .assist-tag.solo { top: 106px; }
         .cp-keys { text-align: center; font-size: 12px; color: #aab6d3; margin-top: 10px; }
 
-        /* Track select */
-        .track-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; width: 100%; max-width: 1100px; }
-        .track-card {
-            border-radius: 20px;
-            overflow: hidden;
-            cursor: pointer;
-            background: rgba(10, 12, 32, .8);
-            border: 3px solid rgba(255, 255, 255, .12);
-            transition: transform .15s, border-color .15s, box-shadow .15s;
-        }
-        .track-card:hover, .track-card.sel { transform: translateY(-6px) scale(1.03); border-color: #ffcb2e; box-shadow: 0 10px 30px rgba(255, 203, 46, .3); }
-        .track-card canvas { display: block; width: 100%; aspect-ratio: 4/3; }
-        .track-card .tinfo { padding: 10px 14px 12px; }
-        .track-card .tname { font-family: 'Russo', sans-serif; font-weight: 800; font-size: 21px; }
-        .track-card .tmeta { display: flex; justify-content: space-between; font-size: 13px; color: #bcc8e4; font-weight: 800; }
-
         /* ---------- HUD ---------- */
         #hud-layer { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
         .hud { position: absolute; top: 0; bottom: 0; overflow: hidden; }
@@ -227,14 +211,6 @@
         .overlay-bg { background: rgba(4, 5, 16, .62); backdrop-filter: blur(4px); }
         .panel { background: rgba(14, 16, 40, .92); border: 2px solid rgba(255, 255, 255, .15); border-radius: 26px; padding: 22px 26px; width: min(560px, 100%); text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, .6); }
         .panel h2 { font-family: 'Russo', sans-serif; font-size: clamp(30px, 6vw, 46px); font-style: italic; color: #ffd23f; text-shadow: 0 4px 0 #7a2d00; line-height: 1.1; }
-        #res-list { list-style: none; margin: 16px 0; text-align: left; }
-        #res-list li { display: grid; grid-template-columns: 48px 18px 1fr auto; gap: 10px; align-items: center; padding: 8px 12px; border-radius: 12px; font-weight: 800; font-size: 17px; }
-        #res-list li:nth-child(odd) { background: rgba(255, 255, 255, .05); }
-        #res-list li.me { background: rgba(255, 203, 46, .18); outline: 2px solid rgba(255, 203, 46, .6); }
-        #res-list .rp { font-family: 'Russo', sans-serif; font-size: 24px; font-style: italic; }
-        #res-list .sw { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; }
-        #res-list .rt { font-variant-numeric: tabular-nums; color: #cfe0ff; }
-        .res-best { font-size: 14px; color: #ffd23f; min-height: 20px; margin-bottom: 14px; font-weight: 800; }
         .panel .row .btn { font-size: 19px; padding: 10px 20px; }
 
         /* Touch controls */
@@ -271,6 +247,16 @@
 </head>
 
 <body>
+    <svg aria-hidden="true" width="0" height="0" style="position:absolute;width:0;height:0">
+        <symbol id="flag" viewBox="0 0 24 24"><path d="M3 2H1v20h2V2zm2 0h17v14H5zm1 1v4h5V3zm5 4v4h5V7zm5-4v4h5V3zM6 11v4h5v-4zm10 0v4h5v-4z" fill-rule="evenodd"/></symbol>
+        <symbol id="bot" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M11 6V4a2 2 0 1 1 2 0v2h4a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-7a4 4 0 0 1 4-4zm-3 4a3.5 3.5 0 0 0 0 7h8a3.5 3.5 0 0 0 0-7zm0 2h2v3H8zm6 0h2v3h-2zM0 11h2v5H0zm22 0h2v5h-2z"/></symbol>
+        <symbol id="steering" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6" stroke="currentColor" stroke-width="2.8" fill="none"/><path d="M2 9q10-3 20 0v2q-8-1-8 10h-4q0-11-8-10z"/></symbol>
+        <symbol id="cup" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M6 2h12v2h5v2q0 6-7 7a6 6 0 0 1-3 2v3h3l2 3H6l2-3h3v-3a6 6 0 0 1-3-2Q1 12 1 6V4h5zm-3 4q.4 3.4 3.7 4.4L6 6zm18 0h-3l-.7 4.4Q20.6 9.4 21 6z"/></symbol>
+        <symbol id="bolt" viewBox="0 0 24 24"><path d="M13 1h7l-6 8h7L6 24l4-11H3z"/></symbol>
+        <symbol id="boost-icon" viewBox="0 0 24 24"><path d="M2 21 9 12 2 3h7l7 9-7 9zm10 0 7-9-7-9h5l7 9-7 9z"/></symbol>
+        <symbol id="watch" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M9 1h6v2H9zm2 2h2v2h-2zm1 1a9.5 9.5 0 1 1-9.5 9.5A9.5 9.5 0 0 1 12 4zm0 2.6a6.9 6.9 0 1 0 0 13.8 6.9 6.9 0 0 0 0-13.8zm-1 1h2v6h-2z"/></symbol>
+        <symbol id="star" viewBox="0 0 24 24"><path d="m12 1 3.6 7.1 7.9 1.2-5.7 5.6 1.4 8-7.2-3.8-7.2 3.8 1.4-8L.5 9.3l7.9-1.2z"/></symbol>
+    </svg>
     <canvas id="c"></canvas>
     <div id="hud-layer"></div>
     <div id="divider"></div>
@@ -282,8 +268,8 @@
         <button id="t-left" aria-label="Steer left">◀</button>
         <button id="t-right" aria-label="Steer right">▶</button>
         <button id="t-brake" aria-label="Brake">▼</button>
-        <button id="t-boost" aria-label="Boost">🚀</button>
-        <button id="t-zap" aria-label="Zap">⚡</button>
+        <button id="t-boost" aria-label="Boost"><svg><use href="#boost-icon"/></svg></button>
+        <button id="t-zap" aria-label="Zap"><svg><use href="#bolt"/></svg></button>
         <button id="t-drift">DRIFT</button>
     </div>
 
@@ -314,12 +300,19 @@
                 <button data-players="2"><svg viewBox="0 0 32 32"><circle cx="11" cy="10" r="6"/><circle cx="24" cy="11" r="5"/><path d="M0 28v-4q0-6 8-6h6q8 0 8 6v4zm24 0v-4q0-4-3-6h5q6 0 6 6v4z"/></svg>2 Players <i></i></button>
             </div>
         </div>
-        <div class="preview"><button id="prev" aria-label="Previous kart">‹</button><div><strong id="preview-name"></strong><div id="swatches"></div></div><button id="next" aria-label="Next kart">›</button></div>
+        <div class="preview">
+            <div class="kart-caption">
+                <button id="prev" aria-label="Previous kart">‹</button>
+                <span id="kart-no"></span><strong id="preview-name" aria-live="polite"></strong>
+                <button id="next" aria-label="Next kart">›</button>
+            </div>
+            <div id="swatches" aria-label="Preview a kart"></div>
+        </div>
             <div class="opts">
-                <div class="opt"><span>CPU Racers</span>
+                <div class="opt"><span><svg><use href="#bot"/></svg> CPU Racers</span>
                     <div class="seg" id="seg-cpu"><button data-v="0">0</button><button data-v="2">2</button><button data-v="4">4</button></div>
                 </div>
-                <div class="opt"><span>Laps</span>
+                <div class="opt"><span><svg><use href="#flag"/></svg> Laps</span>
                     <div class="seg" id="seg-laps"><button data-v="2">2</button><button data-v="3">3</button><button data-v="5">5</button></div>
                 </div>
             </div>
@@ -339,8 +332,17 @@
             <div class="screen-head"><button class="btn ghost back">◀ Back</button>
                 <h2>Pick a Track</h2><span class="spacer"></span>
             </div>
+            <div id="track-hero">
+                <div class="course-copy">
+                    <div id="course-index"></div>
+                    <h3 id="course-name" aria-live="polite"></h3>
+                    <div id="course-stats"></div>
+                    <button class="btn" id="start-course">Race now <svg><use href="#boost-icon"/></svg></button>
+                </div>
+                <canvas id="course-map" width="320" height="320" aria-label="Track layout"></canvas>
+            </div>
             <div class="track-grid" id="track-grid"></div>
-            <p class="tip">Click a track, or use <kbd>A</kbd>/<kbd>D</kbd> · <kbd>←</kbd>/<kbd>→</kbd> and <kbd>Enter</kbd></p>
+            <p class="tip">Choose with <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> &nbsp; · &nbsp; Press <kbd>Enter</kbd> or tap a track to race</p>
         </div>
     </div>
 
@@ -348,7 +350,9 @@
     <div id="pause" class="screen overlay-bg">
         <div class="inner">
             <div class="panel">
+                <div class="race-info" id="pause-info"></div>
                 <h2>Paused</h2>
+                <div class="pause-actions"><button id="pause-sound"></button><button id="pause-music"></button></div>
                 <p class="tip">Press <kbd>M</kbd> to turn sound on/off · <kbd>Esc</kbd> to resume</p>
                 <div class="row" style="margin-top:18px">
                     <button class="btn green" id="p-resume">Resume</button>
@@ -363,6 +367,7 @@
     <div id="results" class="screen overlay-bg">
         <div class="inner">
             <div class="panel">
+                <div class="race-info" id="results-info"></div>
                 <h2 id="res-title">Race Complete!</h2>
                 <ol id="res-list"></ol>
                 <div class="res-best" id="res-best"></div>
@@ -1874,6 +1879,8 @@
         // =====================================================================
         // HUD
         // =====================================================================
+        const icon = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
+        const portrait = car => `<img alt="" src="assets/karts/${car.id}.webp" draggable="false">`;
         const hudLayer = $('hud-layer');
         function createHuds() {
             hudLayer.innerHTML = '';
@@ -1885,24 +1892,25 @@
                 const k = r.assist === 2 ? [n > 1 ? 'YOUR KEYS' : 'ANY KEY', 'AUTO'] : r.assist === 1 ? [n === 1 || i === 0 ? 'E' : '.', 'AUTO'] : n === 1 || i === 0 ? ['E', 'Q'] : ['.', '/'];
                 el.innerHTML = `
                     <div class="hud-top">
-                        <div class="pos"><span class="pos-num">1</span><span class="pos-suf">st</span></div>
-                        <div class="lapbox"><div class="lap">LAP <b>1</b>/${race.laps}</div><div class="time">0:00.00</div></div>
+                        <div class="pos"><span class="pos-num">1</span><span class="pos-suf">st</span><span class="field-size"> / ${race.racers.length}</span></div>
+                        <div class="lapbox"><div class="lap">${icon('flag')} LAP <b>1</b>/${race.laps}</div>
+                            <div class="progress"><i></i></div><div class="time">${icon('watch')}<span>0:00.00</span></div></div>
                     </div>
                     ${n > 1 ? `<div class="player-tag" style="background:${PLAYER_COLORS[i]}">PLAYER ${i + 1}</div>` : ''}
                     ${r.assist ? `<div class="assist-tag${n > 1 ? '' : ' solo'}">${ASSIST[r.assist].badge}</div>` : ''}
                     <div class="hud-msg"></div>
-                    <div class="drift-ind">DRIFT!</div>
+                    <div class="drift-ind"><span>DRIFT</span><i></i><i></i><i></i></div>
                     <div class="hud-bottom">
                         <div class="speedo"><span class="spd">0</span><small>km/h</small></div>
                         <div class="meters">
-                            <div class="meter boost"><div class="label">🚀 BOOST ${isTouch && n === 1 ? '' : `<kbd>${k[0]}</kbd>`}</div><div class="bar"><i></i></div></div>
-                            <div class="meter zap"><div class="label">⚡ ZAP ${isTouch && n === 1 ? '' : `<kbd>${k[1]}</kbd>`}</div><div class="bar"><i></i></div></div>
+                            <div class="meter boost"><div class="label">${icon('boost-icon')} BOOST ${isTouch && n === 1 ? '' : `<kbd>${k[0]}</kbd>`}</div><div class="bar"><i></i></div></div>
+                            <div class="meter zap"><div class="label">${icon('bolt')} ZAP ${isTouch && n === 1 ? '' : `<kbd>${k[1]}</kbd>`}</div><div class="bar"><i></i></div></div>
                         </div>
                     </div>`;
                 hudLayer.appendChild(el);
                 const q = (s) => el.querySelector(s);
                 r.hud = {
-                    el, pos: q('.pos'), posNum: q('.pos-num'), posSuf: q('.pos-suf'), lap: q('.lap b'), time: q('.time'), spd: q('.spd'),
+                    el, pos: q('.pos'), posNum: q('.pos-num'), posSuf: q('.pos-suf'), lap: q('.lap b'), progress: q('.progress i'), time: q('.time span'), spd: q('.spd'),
                     boost: q('.meter.boost'), boostBar: q('.meter.boost i'), zap: q('.meter.zap'), zapBar: q('.meter.zap i'),
                     drift: q('.drift-ind'), msg: q('.hud-msg'), cache: {}, msgT: 0
                 };
@@ -1917,12 +1925,15 @@
             const h = r.hud; if (!h) return;
             setIf(h, 'place', r.place, v => { h.pos.animate([{ transform: 'scale(1.36) rotate(-8deg)' }, { transform: 'none' }], {duration: 265}); h.posNum.textContent = v; h.posSuf.textContent = ordinal(v); h.pos.className = 'pos' + (v <= 3 ? ` p${v}${ordinal(v)}` : ''); });
             setIf(h, 'lap', clamp(r.lap, 1, race.laps), v => h.lap.textContent = v);
+            const progress = r.finished ? 1 : !r.lap ? 0 : r.idx / race.track.N;
+            setIf(h, 'progress', Math.round(progress * 100), v => h.progress.style.transform = `scaleX(${v / 100})`);
             const t = r.finished ? r.finishTime : race.time;
             setIf(h, 'time', fmtTime(t), v => h.time.textContent = v);
             setIf(h, 'spd', Math.round(Math.abs(r.speed) * 3.2), v => { h.spd.textContent = v; h.spd.parentNode.style.setProperty('--speed', Math.min(275, v * 1.06) + 'deg'); });
             const bp = Math.round((1 - r.boostCd / BOOST_CD) * 100), zp = Math.round((1 - r.fireCd / ZAP_CD) * 100);
-            setIf(h, 'bp', bp, v => { h.boostBar.style.width = v + '%'; h.boost.classList.toggle('ready', v >= 100); });
-            setIf(h, 'zp', clamp(zp, 0, 100), v => { h.zapBar.style.width = v + '%'; h.zap.classList.toggle('ready', v >= 100); });
+            setIf(h, 'bp', bp, v => { h.boostBar.style.transform = `scaleX(${v / 100})`; h.boost.classList.toggle('ready', v >= 100); });
+            setIf(h, 'zp', clamp(zp, 0, 100), v => { h.zapBar.style.transform = `scaleX(${v / 100})`; h.zap.classList.toggle('ready', v >= 100); });
+            setIf(h, 'boosting', r.boostTime > 0, v => h.el.classList.toggle('boosting', v));
             const dk = r.drifting ? 'on l' + r.driftLevel : 'l0';
             setIf(h, 'drift', dk, v => h.drift.className = 'drift-ind ' + v);
             if (h.msgT > 0) { h.msgT -= dt; if (h.msgT <= 0) h.msg.classList.remove('show'); }
@@ -1954,11 +1965,16 @@
         }
         function prepMinimap() {
             const T = race.track, S = 340;
-            mmXf = trackTransform(T, S, 26);
+            mmXf = trackTransform(T, S, 37);
             mmBase = document.createElement('canvas'); mmBase.width = mmBase.height = S;
             const g = mmBase.getContext('2d');
             g.fillStyle = 'rgba(8,10,28,0.55)'; g.beginPath(); g.arc(S / 2, S / 2, S / 2 - 2, 0, TAU); g.fill();
             g.strokeStyle = 'rgba(255,255,255,0.3)'; g.lineWidth = 4; g.stroke();
+            g.strokeStyle = '#a3d6ff80';
+            for (let i = 0; i < 60; i++) {
+                g.beginPath(); g.moveTo(S/2, i % 5 ? 13 : 20); g.lineTo(S/2, 8); g.stroke();
+                g.translate(S/2, S/2); g.rotate(TAU/60); g.translate(-S/2, -S/2);
+            }
             drawTrackPath(g, T, mmXf, 22, 'rgba(0,0,0,0.6)');
             drawTrackPath(g, T, mmXf, 13, '#e9eef8');
             const s0 = T.samples[0], [x0, y0] = mmXf(s0.x, s0.z);
@@ -1969,13 +1985,18 @@
             if (!mmBase || (mmFrame++ & 1)) return;
             const g = $('minimap').getContext('2d');
             g.clearRect(0, 0, 340, 340); g.drawImage(mmBase, 0, 0);
-            const list = race.racers.slice().sort((a, b) => a.human - b.human);
-            for (const r of list) {
+            for (const r of race.racers) {
                 const [x, y] = mmXf(r.x, r.z);
-                g.beginPath(); g.arc(x, y, r.human ? 11 : 8, 0, TAU);
+                if (r.human) {
+                    g.save(); g.translate(x, y); g.rotate(-r.yaw);
+                    g.beginPath(); g.moveTo(0,-21); g.lineTo(14,13); g.lineTo(0,8); g.lineTo(-14,13); g.closePath();
+                    g.fillStyle = race.humans.length > 1 ? PLAYER_COLORS[r.player] : hex(r.car.color);
+                    g.lineWidth = 9; g.strokeStyle = '#0f1636'; g.stroke(); g.lineWidth = 4; g.strokeStyle = '#fff'; g.stroke(); g.fill();
+                    g.restore(); continue;
+                }
+                g.beginPath(); g.arc(x, y, 8, 0, TAU);
                 g.fillStyle = hex(r.car.color); g.fill();
-                g.lineWidth = r.human ? 4 : 2; g.strokeStyle = r.human ? (race.humans.length > 1 ? PLAYER_COLORS[r.player] : '#fff') : 'rgba(0,0,0,0.7)';
-                if (r.human && race.humans.length > 1) { g.stroke(); g.beginPath(); g.arc(x, y, 14, 0, TAU); g.strokeStyle = '#fff'; g.lineWidth = 2; }
+                g.lineWidth = 2; g.strokeStyle = 'rgba(0,0,0,0.7)';
                 g.stroke();
             }
         }
@@ -1983,13 +2004,21 @@
         // =====================================================================
         // Results / pause
         // =====================================================================
+        function raceInfo() {
+            return `${icon('flag')} ${race.def.name} <span>${race.laps} laps</span>`;
+        }
+
         function showResults() {
+            $('results-info').innerHTML = raceInfo();
             race.humans.forEach(h => h.engine?.update(0, false, false));
             const sorted = updatePlaces();
             const list = $('res-list'); list.innerHTML = '';
             sorted.forEach((r, i) => {
                 const li = document.createElement('li'); if (r.human) li.className = 'me';
-                li.innerHTML = `<span class="rp">${i + 1}${ordinal(i + 1)}</span><span class="sw" style="background:${hex(r.car.color)}"></span><span>${r.name} <small style="opacity:.6">· ${r.car.name}</small></span><span class="rt">${r.finished ? fmtTime(r.finishTime) : '—'}</span>`;
+                li.style.setProperty('--paint', hex(r.car.color));
+                li.innerHTML = `<span class="rp">${i + 1}<small>${ordinal(i + 1)}</small></span>
+                    ${portrait(r.car)}<div class="finish-name">${r.car.name} <small>${r.human ? r.name : 'CPU'}</small></div>
+                    <span class="rt">${r.finished ? fmtTime(r.finishTime) : '—'}</span>`;
                 list.appendChild(li);
             });
             const hs = race.humans;
@@ -2009,6 +2038,10 @@
         function setPaused(p) {
             if (!race || race.state === 'done') return;
             resetInput(); race.paused = p;
+            if (p) {
+                $('pause-info').innerHTML = raceInfo();
+                audioLabels();
+            }
             showScreen(p ? 'pause' : null);
             race.humans.forEach(h => h.engine && h.engine.update(0, false, !p));
         }
@@ -2020,9 +2053,20 @@
         function setShowroomKarts() {
             showroom ||= garage(renderer, envTex, buildKart, CARS, settings, shared);
             showroom.init(menuScreen);
-            $('preview-name').textContent = CARS[settings.sel[0]].name;
-            $('swatches').innerHTML = CARS.map((c, i) => `<i style="background:${hex(c.color)}" class="${i === settings.sel[0] ? 'active' : ''}"></i>`).join('');
+            const current = settings.sel[0];
+            $('preview-name').textContent = CARS[current].name;
+            $('kart-no').textContent = '0' + (current + 1);
+            $('kart-no').style.background = hex(CARS[current].color);
+            $('swatches').querySelectorAll('button').forEach((b,i) => b.setAttribute('aria-pressed', i === current));
         }
+        CARS.forEach((c, i) => {
+            const b = document.createElement('button');
+            b.setAttribute('aria-label', c.name);
+            b.style.setProperty('--paint', hex(c.color));
+            b.innerHTML = portrait(c);
+            b.onclick = () => cycleCar(0, i - settings.sel[0]);
+            $('swatches').appendChild(b);
+        });
         function rev(p) {
             showroom.rev(p);
             Sfx.tone(66, .42, 'sawtooth', .094, 180, settings.players === 2 ? (p ? .6 : -.6) : 0);
@@ -2034,8 +2078,14 @@
             settings.quality = settings.quality === 'High' ? 'Medium' : 'High';
             saveSettings(); syncSegs(); resize(); setShowroomKarts();
         };
-        $('music').onclick = () => {
-            Sfx.init(); settings.music = !settings.music; saveSettings(); syncSegs();
+        function audioLabels() {
+            $('pause-sound').textContent = 'Sound ' + (Sfx.muted ? 'off' : 'on');
+            $('pause-music').textContent = 'Music ' + (settings.music ? 'on' : 'off');
+            $('mute').setAttribute('aria-pressed', !Sfx.muted);
+        }
+        $('pause-sound').onclick = toggleMute;
+        $('music').onclick = $('pause-music').onclick = () => {
+            Sfx.init(); settings.music = !settings.music; saveSettings(); syncSegs(); audioLabels();
         };
         $('help').onclick = () => $('guide').showModal();
         $('close').onclick = () => $('guide').close();
@@ -2058,7 +2108,7 @@
             showScreen(name);
             if (name === 'cars') renderCarPanels();
             if (name === 'tracks') renderTracks();
-            setShowroomKarts();
+            else setShowroomKarts();
             $('minimap').style.display = 'none'; $('divider').style.display = 'none'; $('countdown').innerHTML = '';
         }
 
@@ -2093,12 +2143,13 @@
                 const el = document.createElement('div');
                 el.className = 'car-panel' + (carReady[p] ? ' ready' : '');
                 el.style.setProperty('--pc', color);
+                el.style.setProperty('--paint', hex(c.color));
                 const stat = (n, v) => `<div class="stat"><span>${n}</span><div class="sbar"><i style="width:${Math.round(v * 100)}%"></i></div></div>`;
-                el.innerHTML = `<div class="cp-head">${settings.players > 1 ? 'PLAYER ' + (p + 1) : 'YOUR KART'}</div>
-                    <div class="cp-name"><button class="arrow" aria-label="Previous kart" data-d="-1">◀</button><span class="nm" style="color:${hex(c.color)}">${c.name}</span><button class="arrow" aria-label="Next kart" data-d="1">▶</button></div>
+                el.innerHTML = `<div class="cp-head">${settings.players > 1 ? 'PLAYER ' + (p + 1) : 'YOUR KART'}<span>0${settings.sel[p]+1} / 06</span></div>
+                    <div class="cp-name"><button class="arrow" aria-label="Previous kart" data-d="-1">◀</button><span class="nm">${c.name}</span><button class="arrow" aria-label="Next kart" data-d="1">▶</button></div>
                     ${stat('Speed', c.speed)}${stat('Accel', c.accel)}${stat('Handling', c.handling)}${stat('Weight', c.weight)}
-                    <div class="assist-row"><span>Help</span><div class="seg">${ASSIST.map((a, i) => `<button data-a="${i}" class="${settings.assist[p] === i ? 'on' : ''}">${a.name}</button>`).join('')}</div></div>
-                    <div class="assist-desc">${['Drive it all yourself!', 'Auto gas, steering help and auto zaps. You steer, drift and boost.', settings.players === 2 ? 'Auto gas, steering, drift and zaps. Press any of your keys for TURBO!' : 'Auto gas, steering, drift and zaps. Tap or press any driving key for TURBO!'][settings.assist[p]]}</div>
+                    <div class="assist-row"><span>Assist</span><div class="seg">${ASSIST.map((a, i) => `<button data-a="${i}" class="${settings.assist[p] === i ? 'on' : ''}" aria-pressed="${settings.assist[p] === i}">${i ? icon(i === 1 ? 'steering' : 'bot') : ''}${a.name}</button>`).join('')}</div></div>
+                    <div class="assist-desc">${[isTouch && settings.players === 1 ? 'Auto gas on touch. Steer, brake, drift, boost and zap.' : 'You control the gas, steering, drift, boost and zap.', 'We help steer, hold the gas and zap. You drift and boost.', settings.players === 2 ? 'We drive, drift and zap. Press any of your keys to boost!' : 'We drive, drift and zap. Tap or press a driving key to boost!'][settings.assist[p]]}</div>
                     <button class="btn">${carReady[p] ? '✔ Ready!' : 'Ready'}</button>
                     <div class="cp-keys">${keysHint}</div>`;
                 el.querySelectorAll('.arrow').forEach(a => a.onclick = () => cycleCar(p, +a.dataset.d));
@@ -2126,34 +2177,72 @@
             readyDelay = carReady.slice(0, settings.players).every(Boolean) ? .41 : 0;
         }
 
-        function renderTracks() {
-            const grid = $('track-grid'); grid.innerHTML = '';
-            const best = getBest();
-            TRACKS.forEach((def, i) => {
-                const card = document.createElement('button'); card.className = 'track-card' + (i === settings.track ? ' sel' : '');
-                const cv = document.createElement('canvas'); cv.width = 320; cv.height = 240;
-                const g = cv.getContext('2d');
-                cv.style.background = `center / cover url("assets/karts/${def.id}.webp")`;
-                g.fillStyle = 'rgba(4, 8, 35, .78)';
-                g.beginPath(); g.arc(261, 181, 54, 0, TAU); g.fill();
-                const T = buildSamples(def); T.bounds = { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity };
-                T.samples.forEach(s => { T.bounds.minX = Math.min(T.bounds.minX, s.x); T.bounds.maxX = Math.max(T.bounds.maxX, s.x); T.bounds.minZ = Math.min(T.bounds.minZ, s.z); T.bounds.maxZ = Math.max(T.bounds.maxZ, s.z); });
-                const xf0 = trackTransform(T, 118, 16), xf = (x, z) => { const [a, b] = xf0(x, z); return [a + 202, b + 122]; };
-                drawTrackPath(g, T, xf, 10, 'rgba(0,0,0,0.45)');
-                drawTrackPath(g, T, xf, 5, '#fff');
-                g.font = '37px serif'; g.fillText(def.emoji, 11, 46);
-                card.appendChild(cv);
-                const info = document.createElement('div'); info.className = 'tinfo';
-                info.innerHTML = `<div class="tname">${def.name}</div><div class="tmeta"><span>${'⭐'.repeat(def.difficulty)}${'☆'.repeat(3 - def.difficulty)}</span><span>${best[def.id + '-' + settings.laps] ? '🏆 ' + fmtTime(best[def.id + '-' + settings.laps]) : '—'}</span></div>`;
-                card.appendChild(info);
-                card.onclick = () => { settings.track = i; saveSettings(); startRace(i); };
-                grid.appendChild(card);
+        const courseColors = ['#96ef54', '#ffb743', '#85eeff', '#ff80d4', '#ff7945'];
+        const stars = def => `<span class="stars" aria-label="${['Easy','Medium','Hard'][def.difficulty - 1]}">${icon('star').repeat(def.difficulty)}<span>${icon('star').repeat(3 - def.difficulty)}</span></span>`;
+        const courseMaps = [];
+        function courseMap(def, i) {
+            if (courseMaps[i]) return courseMaps[i];
+            const track = buildSamples(def);
+            const xs = track.samples.map(s => s.x), zs = track.samples.map(s => s.z);
+            track.bounds = { minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
+            const xf = trackTransform(track, 320, 42);
+            const map = document.createElement('canvas');
+            map.width = map.height = 320;
+            const g = map.getContext('2d');
+            drawTrackPath(g, track, xf, 28, '#080d27');
+            drawTrackPath(g, track, xf, 19, courseColors[i]);
+            drawTrackPath(g, track, xf, 9, '#fff');
+            const s = track.samples[0], [x,y] = xf(s.x,s.z);
+            g.fillStyle = '#fff'; g.fillRect(x-16,y-16,32,32);
+            g.fillStyle = '#061026';
+            for (let a=0;a<4;a++) for (let b=0;b<4;b++) if ((a+b)%2) g.fillRect(x-16+a*8,y-16+b*8,8,8);
+            return courseMaps[i] = map;
+        }
+        function previewTrack(i) {
+            const def = TRACKS[i];
+            const best = getBest()[def.id + '-' + settings.laps];
+            settings.track = i;
+            $('tracks').style.setProperty('--scene', `url("${new URL('assets/karts/' + def.id + '.webp', document.baseURI)}")`);
+            $('tracks').style.setProperty('--accent', courseColors[i]);
+            $('course-index').textContent = `Circuit 0${i+1}  /  05`;
+            $('course-name').textContent = def.name;
+            $('course-stats').innerHTML = `${stars(def)} ${['Easy','Medium','Hard'][def.difficulty - 1]}
+                <span>${icon('flag')} ${settings.laps} laps</span>
+                <span>${icon('cup')} ${best ? fmtTime(best) : 'No record yet'}</span>`;
+            $('course-map').getContext('2d').clearRect(0,0,320,320);
+            $('course-map').getContext('2d').drawImage(courseMap(def, i),0,0);
+            document.querySelectorAll('.track-card').forEach((card, index) => {
+                card.classList.toggle('sel', i === index);
+                card.setAttribute('aria-pressed', i === index);
             });
         }
+        function launchTrack(i) {
+            settings.track = i; saveSettings(); startRace(i);
+        }
+        $('start-course').onclick = () => launchTrack(settings.track);
+        function renderTracks() {
+            const grid = $('track-grid'); grid.replaceChildren();
+            const best = getBest();
+            TRACKS.forEach((def, i) => {
+                const card = document.createElement('button');
+                card.className = 'track-card';
+                const time = best[def.id + '-' + settings.laps];
+                card.innerHTML = `<img alt="" src="assets/karts/${def.id}.webp"><b>0${i+1}</b>
+                    <span class="tname">${def.name}</span>
+                    <span class="tmeta">${stars(def)}<span>${time ? fmtTime(time) : '—'}</span></span>`;
+                card.onpointerenter = e => { if (e.pointerType === 'mouse') previewTrack(i); };
+                card.onfocus = () => previewTrack(i);
+                card.onclick = () => launchTrack(i);
+                grid.appendChild(card);
+            });
+            previewTrack(settings.track);
+        }
         function moveTrackSel(d) {
-            settings.track = (settings.track + d + TRACKS.length) % TRACKS.length;
-            document.querySelectorAll('.track-card').forEach((c, i) => c.classList.toggle('sel', i === settings.track));
-            document.querySelector('.track-card.sel')?.scrollIntoView({ block: 'nearest' });
+            const i = (settings.track + d + TRACKS.length) % TRACKS.length;
+            previewTrack(i);
+            const selected = document.querySelector('.track-card.sel');
+            if (tabNavigating) selected.focus({preventScroll:true});
+            selected.scrollIntoView({ block: 'nearest' });
             Sfx.tone(700, 0.06, 'square', 0.07);
         }
 
@@ -2184,7 +2273,7 @@
         $('res-again').onclick = () => startRace(race.trackIndex);
         $('res-next').onclick = () => { settings.track = (race.trackIndex + 1) % TRACKS.length; saveSettings(); startRace(settings.track); };
         $('res-menu').onclick = quitToMenu;
-        function toggleMute() { Sfx.init(); Sfx.setMuted(!Sfx.muted); $('mute').classList.toggle('off', Sfx.muted); }
+        function toggleMute() { Sfx.init(); Sfx.setMuted(!Sfx.muted); audioLabels(); $('mute').classList.toggle('off', Sfx.muted); }
         $('mute').onclick = (e) => { toggleMute(); e.currentTarget.blur(); };
 
         function onKey(code) {
@@ -2218,7 +2307,7 @@
                 if (code === 'Escape') return goScreen('cars');
                 if (L(code) || code === 'KeyW' || code === 'ArrowUp') moveTrackSel(-1);
                 else if (Rt(code) || code === 'KeyS' || code === 'ArrowDown') moveTrackSel(1);
-                else if (['Enter', 'Space', 'KeyQ', 'Slash'].includes(code)) startRace(settings.track);
+                else if (['Enter', 'Space', 'KeyQ', 'Slash'].includes(code)) launchTrack(settings.track);
             }
         }
 
@@ -2256,7 +2345,7 @@
                 }
             } else {
                 if (readyDelay > 0 && (readyDelay -= dt) <= 0) goScreen('tracks');
-                showroom.render(dt);
+                if (menuScreen !== 'tracks' && !$('guide').open) showroom.render(dt);
             }
             for (const k in pressed) delete pressed[k];
         });

@@ -73,6 +73,12 @@ async function openGame(mobile = false) {
 }
 try {
     const page = await openGame();
+    const comet = page.locator('#swatches [aria-label="Pink Comet"]');
+    await comet.click();
+    assert.equal(await page.textContent('#preview-name'), 'Pink Comet');
+    assert.equal(await comet.getAttribute('aria-pressed'), 'true');
+    await page.click('#swatches [aria-label="Red Rocket"]');
+    assert.equal(await comet.getAttribute('aria-pressed'), 'false');
     await page.click('#quality');
     await page.click('#seg-laps [data-v="5"]');
     await page.click('[data-players="2"]');
@@ -82,6 +88,10 @@ try {
     await page.keyboard.press('w');
     await page.keyboard.press('ArrowUp');
     await page.waitForSelector('#tracks.show');
+    await page.hover('.track-card:first-child');
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await page.textContent('#course-name'), 'Desert Dash');
+    assert.match(await page.textContent('#course-stats'), /5 laps/);
     await page.click('.track-card:nth-child(4)');
     await page.evaluate(() => test.advance(282));
     assert.deepEqual(await page.evaluate(() => [__kart.settings.quality, ...__kart.race.humans.map((r) => r.assist)]), [
@@ -129,6 +139,13 @@ try {
         [-0.6, 0.6],
     );
     await page.keyboard.press('p');
+    for (const button of ['#pause-sound', '#pause-music']) {
+        const initial = await page.textContent(button);
+        await page.click(button);
+        assert.notEqual(await page.textContent(button), initial);
+        await page.click(button);
+        assert.equal(await page.textContent(button), initial);
+    }
     const before = await page.evaluate(() => __kart.race.time);
     await page.evaluate(() => test.advance(60));
     assert.equal(await page.evaluate(() => __kart.race.time), before);
@@ -272,6 +289,7 @@ try {
             console.log(result);
             assert(result.finished && result.boosts > 5 && result.drifts && result.walls === 0 && result.record > 0);
         }
+    assert.equal(await page.locator('#res-list img').count(), 6);
     await page.click('#res-again');
     assert.equal(await page.evaluate(() => __kart.race.state), 'countdown');
     await page.evaluate(() => test.advance(12000));

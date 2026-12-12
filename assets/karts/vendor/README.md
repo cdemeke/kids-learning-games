@@ -9,3 +9,5 @@ Each has a corresponding SIL Open Font License file.
 
 The five WebP track previews in the parent folder were rendered from the
 game's own procedural scenes with the HUD and racers hidden.
+The six transparent kart portraits were rendered from the same models used in
+the showroom. These static previews avoid extra WebGL views in menus and results.

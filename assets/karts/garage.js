@@ -91,7 +91,6 @@ export function garage(renderer, environment, build, cars, settings, keep) {
     scene.add(motes);
     let stages = [],
         screen = '',
-        start = 0,
         time = 0,
         pass;
     function clear() {
@@ -104,11 +103,24 @@ export function garage(renderer, environment, build, cars, settings, keep) {
         pass = null;
     }
     function init(name) {
+        const count = name === 'cars' ? settings.players : 1;
+        if (screen === name && stages.length === count && pass.high === (settings.quality === 'High')) {
+            // Reuse the podiums and post-processing targets when browsing karts.
+            stages.forEach((entry, i) => {
+                if (entry.selection === settings.sel[i]) return;
+                entry.stage.remove(entry.kart.root);
+                disposeTree(entry.kart.root, keep);
+                entry.selection = settings.sel[i];
+                entry.kart = build(cars[entry.selection]);
+                entry.stage.add(entry.kart.root);
+                entry.start = time;
+            });
+            return;
+        }
         clear();
         screen = name;
-        start = time;
         pass = new FinishPass(settings.quality === 'High');
-        const count = screen === 'cars' ? settings.players : 1;
+
         for (let i = 0; i < count; i++) {
             const stage = group(scene),
                 kart = build(cars[settings.sel[i]]);
@@ -137,7 +149,7 @@ export function garage(renderer, environment, build, cars, settings, keep) {
                 ).rotation.y = a;
             }
             batch(disc);
-            stages.push({ stage, disc, kart, rev: 0 });
+            stages.push({ stage, disc, kart, rev: 0, selection: settings.sel[i], start: time });
         }
     }
     function render(dt) {
@@ -150,8 +162,8 @@ export function garage(renderer, environment, build, cars, settings, keep) {
         const vertical = aspect < 0.95;
         const size = title
             ? vertical
-                ? Math.min(0.42, 0.83 * aspect)
-                : Math.min(0.66, 0.346 * aspect)
+                ? Math.min(0.36, 0.77 * aspect)
+                : Math.min(0.595, 0.35 * aspect)
             : duo
               ? Math.min(0.465, aspect * 0.37)
               : vertical
@@ -165,8 +177,8 @@ export function garage(renderer, environment, build, cars, settings, keep) {
         const cx = title ? (vertical ? 0.5 : 0.704) : duo || vertical ? 0.5 : 0.67;
         const cy = title
             ? vertical
-                ? 0.421
-                : 0.451
+                ? 0.377
+                : 0.397
             : duo || vertical
               ? Math.max(0.195, (H - document.getElementById('car-panels').offsetHeight + 52) / 2 / H)
               : 0.48;
@@ -174,7 +186,7 @@ export function garage(renderer, environment, build, cars, settings, keep) {
         cam.updateProjectionMatrix();
         motes.rotation.y = time * 0.081;
         beams.forEach((b, i) => (b.rotation.z = Math.sin(time * 0.57 + i * 1.71) * 0.38));
-        stages.forEach(({ stage, kart, disc, rev }, i) => {
+        stages.forEach(({ stage, kart, disc, rev, start }, i) => {
             stage.position.x = duo ? ((i ? 1 : -1) * 0.25 * aspect * 4.89) / size : 0;
             kart.root.rotation.y =
                 (i ? 1 : -1) * (title ? 0.73 + 0.21 * Math.sin(time * 0.54) : 0.78 + (time - start) * 0.37);
