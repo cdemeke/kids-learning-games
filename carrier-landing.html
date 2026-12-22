@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Carrier Landing">
+    <meta name="theme-color" content="#0b1c2c">
+    <title>Carrier Landing - Land the Red Plane on the Ship</title>
+    <meta name="description" content="Fly a little red plane over the open sea and land it on a long flat-topped ship. Five missions, three help levels, keys, touch or tilt.">
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="assets/carrier-landing/style.css">
+    <script src="assets/parental-lock/parental-lock.js"></script>
+    <script src="assets/carrier-landing/logic.js"></script>
+    <script type="module" src="assets/carrier-landing/main.js"></script>
+</head>
+<body>
+    <canvas id="view" aria-label="A red propeller plane flying toward a ship on the open sea"></canvas>
+
+    <div class="top left">
+        <a href="index.html" class="chip home" aria-label="Back to all games">‹ <span>Games</span></a>
+        <div id="title-chip" class="chip info" hidden><b id="mission-name"></b><small id="wind"></small></div>
+    </div>
+    <div class="top right">
+        <button id="recentre" class="chip" type="button" hidden>Re-centre</button>
+        <button id="mute" class="chip round" type="button" aria-label="Sound on">🔊</button>
+        <button id="pause-btn" class="chip round" type="button" aria-label="Pause" hidden>❚❚</button>
+    </div>
+
+    <div id="hud" hidden>
+        <div id="ball" aria-hidden="true">
+            <div class="column"><span class="datum l"></span><span id="ball-dot" data-level="on"></span><span class="datum r"></span></div>
+            <b id="ball-word">ON PATH</b>
+        </div>
+        <div id="chevron" aria-hidden="true" data-side="left"><i></i><i></i><i></i></div>
+        <canvas id="gauge" aria-label="Height, speed and horizon"></canvas>
+        <div id="callout" role="status" aria-live="polite"></div>
+    </div>
+
+    <div id="touch" hidden>
+        <div id="stick" aria-hidden="true"><div id="knob"></div></div>
+        <div id="throttle" class="auto" aria-label="Power slider">
+            <span class="more">＋</span>
+            <div class="track"><div id="throttle-grip" style="--v:0.5"></div></div>
+            <span class="less">－</span>
+            <b>POWER</b>
+        </div>
+    </div>
+
+    <button id="goaround" class="big primary" type="button" hidden>↺ Go around</button>
+
+    <div id="menu" class="screen">
+        <div class="panel">
+            <h1>Carrier <span>Landing</span></h1>
+            <p class="tagline">Set the little red plane down on the ship, and stop before the bridge.</p>
+            <div id="missions" class="missions" role="group" aria-label="Mission"></div>
+            <p id="mission-blurb" class="blurb"></p>
+            <div class="segmented" role="group" aria-label="Help level">
+                <button type="button" data-help="rookie">Rookie</button>
+                <button type="button" data-help="pilot">Pilot</button>
+                <button type="button" data-help="ace">Ace</button>
+            </div>
+            <p id="help-blurb" class="blurb"></p>
+            <button id="fly" class="big primary" type="button">Fly ✈</button>
+            <p id="best-line" class="best"></p>
+            <div class="options">
+                <button id="tilt" type="button" class="ghost" aria-pressed="false">📱 Tilt to fly</button>
+                <label class="range">Tilt feel <input id="sensitivity" type="range" min="0.5" max="1.8" step="0.1" value="1"></label>
+                <label class="check"><input id="invert" type="checkbox"> Flip up / down</label>
+            </div>
+            <p class="keys">Keep the orange ball between the green lines.<br><kbd>←</kbd><kbd>→</kbd> turn · <kbd id="key-up">↓</kbd> nose up · <kbd id="key-down">↑</kbd> nose down<span id="keys-power" hidden> · <kbd>E</kbd>/<kbd>Q</kbd> power · <kbd>Space</kbd> cut</span> · <kbd>R</kbd> restart · <kbd>P</kbd> pause</p>
+            <p class="touch-help" id="touch-help">Left thumb: left or right to turn, pull down to climb. Keep the orange ball between the green lines.</p>
+        </div>
+    </div>
+
+    <div id="paused" class="screen" hidden>
+        <div class="panel small">
+            <h2>Paused</h2>
+            <button id="resume" class="big primary" type="button">Keep flying</button>
+            <button id="restart" class="ghost" type="button">Start again</button>
+            <button id="quit" class="ghost" type="button">Menu</button>
+        </div>
+    </div>
+
+    <div id="results" class="screen" hidden>
+        <div class="panel small">
+            <h2 id="result-title">Great landing!</h2>
+            <div id="result-stars" class="result-stars"></div>
+            <div id="result-score" class="result-score"></div>
+            <p id="result-line" class="tagline"></p>
+            <ul id="result-parts"></ul>
+            <div class="row">
+                <button id="again" class="big primary" type="button">Fly again</button>
+                <button id="next" class="big" type="button">Next mission ›</button>
+            </div>
+            <button id="menu-btn" class="ghost" type="button">Menu</button>
+        </div>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div id="loading"><span>Getting the deck ready…</span></div>
+    <noscript><p>This game needs JavaScript.</p></noscript>
+</body>
+</html>
