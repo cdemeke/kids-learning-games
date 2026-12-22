@@ -33,6 +33,7 @@ This repo features interactive games created by my kids Penny and Theo. Every ga
 - **Siren Street** - Pick the zippy Chief Truck, the big Fire Engine or the tall Ladder Truck and race to the call. Change lanes to grab stars and dodge cones, spray sidewalk fires on the way, then put out a burning house, bakery, barn or clock tower, or raise the ladder to rescue kittens stuck in a tree. Auto-drive and an aim helper make it easy for little ones; answered calls earn badges from Rookie to Fire Chief.
 - **Dragon Castle Guard** - Play as the horned castle guard defending the fairytale castle by the sparkling lake! Swing your giant knight sword (tap, swipe, or press Space) to slice big flying dragons and bosses cleanly in half, bat fireballs back, unlock 4 giant swords, and summon the Lake Knight from the water.
 - **Word Express** - Reading fluency sprint! Read one word at a time to power up the Word Express bullet train, with a helper tapping Yes or Not Yet. Includes all 40 short-a CVC words from the worksheet (shuffled or exact sheet order) plus 3-letter all-vowels, 4-letter Medium, 5-letter Hard and Mixed decks, configurable timers (defaults to 1 minute) or untimed practice, streak multipliers, a Mon–Fri weekly tracker and a saved leaderboard.
+- **Carrier Landing** - Fly a little red propeller plane in 3D and land it on a ship at sea. Five missions (calm morning, golden hour, crosswind, rolling sea and night), three help levels, and keyboard, touch or tilt controls. A miss is just a splash and another go.
 
 ## How to Play
 
