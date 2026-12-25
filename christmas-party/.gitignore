@@ -1,0 +1,6 @@
+node_modules/
+.wrangler/
+.dev.vars
+*.log
+# Raw art sheets (37 MB). The finished pictures are in public/art; prompts.json can remake these.
+tools/art/*.png
