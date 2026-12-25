@@ -1,0 +1,27 @@
+{
+  "name": "ugly-sweater-club",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Twelve Christmas party games for phones. One server, one URL.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server/node.js",
+    "dev": "node --watch server/node.js",
+    "test": "node --test --test-timeout=60000 test/*.test.js",
+    "cf:dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "htm": "^3.1.1",
+    "playwright-core": "^1.66.1",
+    "preact": "^11.3.0",
+    "qrcode-generator": "^2.0.4",
+    "wrangler": "^4.177.0"
+  }
+}

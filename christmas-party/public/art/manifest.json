@@ -1,0 +1,286 @@
+{
+  "avatars/bunny.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "avatars/cat.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "avatars/elf.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "avatars/fox.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "avatars/gingerbread.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "avatars/llama.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "avatars/moose.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "avatars/mouse.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "avatars/nutcracker.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "avatars/owl.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "avatars/penguin.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "avatars/polarbear.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "avatars/reindeer.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "avatars/robin.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "avatars/santa.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "avatars/snowman.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "items/bell.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "items/blocks.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "items/book.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "items/bubble.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "items/candycane.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "items/carrot.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "items/coal.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "items/cocoa-spill.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "items/cocoa.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "items/cookies.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "items/crown.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "items/elf-tiny.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "items/gift-green.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "items/gift-red.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "items/gingerbread.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "items/holly.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "items/hoof.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "items/lightbulb.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "items/mitten.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "items/orange.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "items/ornament.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "items/pencil.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "items/pinecone.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "items/snowball.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "items/snowflake.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "items/star.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "items/stocking.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "items/tree.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "items/trophy.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "games/charades.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "games/elf-impostor.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "games/find-the-elf.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "games/frosty-five.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "games/hot-cocoa.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "games/jingle-count.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "games/reindeer-race.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "games/santa-snooze.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "games/sketch-off.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "games/stocking-stuffer.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "games/trivia.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "games/who-said-that.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "sprites/racer.webp": {
+    "width": 512,
+    "height": 512
+  },
+  "sprites/santa-asleep.webp": {
+    "width": 768,
+    "height": 768
+  },
+  "sprites/santa-awake.webp": {
+    "width": 768,
+    "height": 768
+  },
+  "scenes/hero.webp": {
+    "width": 1080,
+    "height": 1080
+  },
+  "scenes/livingroom.webp": {
+    "width": 1080,
+    "height": 1920
+  },
+  "scenes/snowfield.webp": {
+    "width": 1080,
+    "height": 1920
+  },
+  "scenes/table.webp": {
+    "width": 1080,
+    "height": 1920
+  },
+  "knit/berry.webp": {
+    "width": 256,
+    "height": 256
+  },
+  "knit/cream.webp": {
+    "width": 256,
+    "height": 256
+  },
+  "knit/crimson.webp": {
+    "width": 256,
+    "height": 256
+  },
+  "knit/fairisle.webp": {
+    "width": 1024,
+    "height": 128
+  },
+  "knit/navy.webp": {
+    "width": 256,
+    "height": 256
+  },
+  "knit/pine.webp": {
+    "width": 256,
+    "height": 256
+  },
+  "knit/plum.webp": {
+    "width": 256,
+    "height": 256
+  }
+}
